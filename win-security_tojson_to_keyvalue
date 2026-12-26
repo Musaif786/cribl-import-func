@@ -1,0 +1,49 @@
+{
+  "id": "win-security",
+  "conf": {
+    "asyncFuncTimeout": 1000,
+    "streamtags": [],
+    "functions": [
+      {
+        "filter": "true",
+        "conf": {
+          "printUndefineds": false,
+          "add": [
+            {
+              "disabled": false,
+              "name": "index",
+              "value": "'cribl_idx'"
+            },
+            {
+              "disabled": false,
+              "name": "_raw",
+              "value": "JSON.stringify(C.Text.parseWinEvent(_raw, ['-', '0', '0x0']).Event)"
+            }
+          ]
+        },
+        "id": "eval",
+        "disabled": true
+      },
+      {
+        "conf": {},
+        "filter": "source!='WinEventLog:Security'",
+        "id": "drop"
+      },
+      {
+        "filter": "true",
+        "conf": {
+          "printUndefineds": false,
+          "add": [
+            {
+              "disabled": false,
+              "name": "_tmp",
+              "value": "Object.assign(\r\n  {},\r\n  C.Text.parseWinEvent(_raw, ['-', '0', '0x0']).Event.System,\r\n  C.Text.parseWinEvent(_raw, ['-', '0', '0x0']).Event.EventData.Data\r\n)"
+            }
+          ]
+        },
+        "id": "eval"
+      }
+    ],
+    "groups": {}
+  }
+}
