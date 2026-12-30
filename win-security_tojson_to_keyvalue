@@ -7,6 +7,15 @@
       {
         "filter": "true",
         "conf": {
+          "comment": "This below function to convert xml to JSON, enable only when required"
+        },
+        "id": "comment"
+      },
+      {
+        "id": "eval",
+        "filter": "true",
+        "disabled": false,
+        "conf": {
           "printUndefineds": false,
           "add": [
             {
@@ -20,14 +29,19 @@
               "value": "JSON.stringify(C.Text.parseWinEvent(_raw, ['-', '0', '0x0']).Event)"
             }
           ]
-        },
-        "id": "eval",
-        "disabled": true
+        }
       },
       {
         "conf": {},
-        "filter": "source!='WinEventLog:Security'",
-        "id": "drop"
+        "id": "drop",
+        "filter": "source!='WinEventLog:Security'"
+      },
+      {
+        "filter": "true",
+        "conf": {
+          "comment": "This below function to convert xml to key value pairs, enable only when required"
+        },
+        "id": "comment"
       },
       {
         "filter": "true",
@@ -41,7 +55,8 @@
             }
           ]
         },
-        "id": "eval"
+        "id": "eval",
+        "disabled": true
       }
     ],
     "groups": {}
