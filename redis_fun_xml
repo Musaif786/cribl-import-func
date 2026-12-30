@@ -1,0 +1,96 @@
+{
+  "id": "Redis_test_pipe",
+  "conf": {
+    "output": "default",
+    "streamtags": [
+      "musaif",
+      "redis"
+    ],
+    "groups": {},
+    "asyncFuncTimeout": 1000,
+    "functions": [
+      {
+        "filter": "true",
+        "conf": {
+          "printUndefineds": false,
+          "add": [
+            {
+              "disabled": false,
+              "name": "index",
+              "value": "\"cribl_idx\""
+            },
+            {
+              "disabled": false,
+              "name": "sourcetype",
+              "value": "\"redis\""
+            },
+            {
+              "disabled": false,
+              "value": "(_raw.match(/<Data Name=['\"]TargetUserName['\"]>([^<]+)<\\/Data>/) || [])[1]",
+              "name": "TargetUserName"
+            },
+            {
+              "disabled": false,
+              "value": "(_raw.match(/<Data Name=['\"]IpAddress['\"]>([^<]+)<\\/Data>/) || [])[1]",
+              "name": "IpAddress"
+            }
+          ]
+        },
+        "id": "eval"
+      },
+      {
+        "filter": "true",
+        "conf": {
+          "commands": [
+            {
+              "outField": "redis_test_user",
+              "command": "get",
+              "keyExpr": "'test_user'"
+            }
+          ],
+          "deploymentType": "standalone",
+          "authType": "none",
+          "maxBlockSecs": 60,
+          "tlsOptions": {
+            "rejectUnauthorized": true
+          },
+          "url": "'redis://redis:6379'"
+        },
+        "id": "redis"
+      },
+      {
+        "filter": "Boolean(TargetUserName) || ( Boolean(IpAddress) && IpAddress != '-' )",
+        "conf": {
+          "commands": [
+            {
+              "command": "sismember",
+              "outField": "is_watched_user",
+              "keyExpr": "'watched_users'",
+              "argsExpr": "TargetUserName"
+            },
+            {
+              "outField": "ip_label",
+              "command": "hget",
+              "keyExpr": "'ip_map'",
+              "argsExpr": "IpAddress"
+            },
+            {
+              "outField": "ip_info",
+              "command": "hgetall",
+              "keyExpr": "`ip:${IpAddress}`"
+            }
+          ],
+          "deploymentType": "standalone",
+          "authType": "none",
+          "maxBlockSecs": 60,
+          "tlsOptions": {
+            "rejectUnauthorized": true
+          },
+          "url": "'redis://redis:6379'"
+        },
+        "id": "redis"
+      }
+    ],
+    "description": ""
+  }
+}
